@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrayasMantra — Job Switch &amp; 0–10 YOE Roles | KaushalOps</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("kaushalops_theme");
+        if (saved === "day" || saved === "night") document.documentElement.setAttribute("data-theme", saved);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="siteChromeTop"></div>
+  <main class="main-container" id="pageRoot"></main>
+  <div id="siteChromeFooter"></div>
+
+  <script src="data/roadmap.js"></script>
+  <script src="data/subjects.js"></script>
+  <script src="data/dsa.js"></script>
+  <script src="data/roles.js"></script>
+  <script src="data/resources.js"></script>
+  <script src="data/offcampus_switch.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    (function () {
+      var S = window.KaushalShell;
+      var CA = window.CAMPUS_ATLAS;
+      var PM = window.KAUSHAL_OPS.PRAYASMANTRA;
+      S.mountChrome("prayasmantra");
+
+      var urlRole = S.getQueryParam("role");
+      var urlYoe = S.getQueryParam("yoe");
+      var mainSeg = urlRole ? "roles" : (urlYoe ? "roles" : "playbooks");
+      var selectedRoleId = urlRole || "swe";
+      var roleGroup = "all";
+      var roleSubPage = urlYoe ? 3 : 1;
+      var selectedYoe = (urlYoe === "mid" || urlYoe === "senior" || urlYoe === "fresher") ? urlYoe : "mid";
+      var compareAllYoe = false;
+      var playbookPage = 1;
+
+      var roleGroupMap = {
+        "swe": "engineering", "devops": "engineering", "fde": "engineering",
+        "ba": "data", "da": "data", "de": "data",
+        "ai-eng": "ai", "genai-eng": "ai"
+      };
+      var roleBadgeMap = {
+        "swe": "Core", "devops": "Infra", "ba": "Analytics", "da": "Data",
+        "de": "Pipelines", "fde": "Client AI", "ai-eng": "AI / ML", "genai-eng": "GenAI"
+      };
+
+      function renderYoePanel(expObj, badgeLabel) {
+        return (
+          '<div class="qa-card" style="margin-bottom:0;height:100%;">' +
+            '<span class="badge badge-accent">' + badgeLabel + '</span>' +
+            '<h4 style="margin:8px 0 4px;">' + S.escapeHtml(expObj.title) + '</h4>' +
+            '<p class="small" style="margin:0 0 8px;"><strong>Focus:</strong> ' + S.escapeHtml(expObj.focus) + '</p>' +
+            '<div class="small"><strong>Expected Capabilities:</strong></div>' +
+            '<ul class="list-clean small">' + expObj.expectations.map(function (ex) { return '<li>' + S.escapeHtml(ex) + '</li>'; }).join("") + '</ul>' +
+            '<div class="small mt-1"><strong>Strong Projects / Impact:</strong></div>' +
+            '<ul class="list-clean small">' + expObj.projects.map(function (pr) { return '<li>' + S.escapeHtml(pr) + '</li>'; }).join("") + '</ul>' +
+          '</div>'
+        );
+      }
+
+      function renderPlaybooks() {
+        var tr = PM.tracks[playbookPage - 1] || PM.tracks[0];
+        var labels = PM.tracks.map(function (t) { return t.name.split("(")[0].trim(); });
+
+        return (
+          '<div class="card mb-2" style="margin-bottom:18px;">' +
+            '<span class="badge badge-accent">' + S.escapeHtml(tr.timeline) + '</span>' +
+            '<h2 style="margin:8px 0 6px;">' + S.escapeHtml(tr.name) + '</h2>' +
+            '<p class="small muted">' + S.escapeHtml(tr.summary) + '</p>' +
+            '<div class="grid-2 mt-2">' +
+              tr.phases.map(function (ph) {
+                return '<div class="specialty-leaf"><strong class="small" style="color:var(--accent);">' + S.escapeHtml(ph.phase) + '</strong><p class="small muted" style="margin:4px 0 0;">' + S.escapeHtml(ph.detail) + '</p></div>';
+              }).join("") +
+            '</div>' +
+            S.renderPaginationBar(PM.tracks.length, 1, playbookPage, "pmPlaybook", labels) +
+          '</div>' +
+          '<div class="card">' +
+            '<span class="eyebrow">Job Switch Rules</span>' +
+            '<h3 style="margin:4px 0 10px;">Resume Impact, Notice Period &amp; Offer Leverage</h3>' +
+            '<ul class="list-clean small">' + PM.switchChecklist.map(function (c) { return '<li>' + S.escapeHtml(c) + '</li>'; }).join("") + '</ul>' +
+          '</div>'
+        );
+      }
+
+      function renderRolesMatrix() {
+        var visible = CA.ROLES.filter(function (r) {
+          return roleGroup === "all" || roleGroupMap[r.id] === roleGroup;
+        });
+        var role = visible.find(function (r) { return r.id === selectedRoleId; }) || visible[0] || CA.ROLES[0];
+        if (role.id !== selectedRoleId) selectedRoleId = role.id;
+        var expData = role.experienceLevels[selectedYoe] || role.experienceLevels.mid;
+        var roleLabels = ["Role & Skills", "Interview Rounds", "0\u201310 YOE Levels", "Practice Links"];
+        var linked = (role.practiceLinks || []).map(function (id) {
+          return CA.RESOURCES.links.find(function (l) { return l.id === id; });
+        }).filter(Boolean);
+
+        var inner = "";
+        if (roleSubPage === 1) {
+          inner =
+            '<div class="analogy-box"><strong>Role Summary:</strong>' + S.escapeHtml(role.analogy) + '</div>' +
+            '<h3 class="mt-2 mb-1">Required Skill Set</h3>' +
+            '<div class="grid-3">' +
+              role.skills.map(function (sg) {
+                return '<div class="specialty-leaf"><strong class="small" style="color:var(--accent);">' + S.escapeHtml(sg.group) + '</strong><ul class="list-clean small mt-1">' + sg.items.map(function (it) { return '<li>' + S.escapeHtml(it) + '</li>'; }).join("") + '</ul></div>';
+              }).join("") +
+            '</div>';
+        } else if (roleSubPage === 2) {
+          inner =
+            '<h3 class="mb-1">Hiring &amp; Interview Rounds</h3>' +
+            '<div class="grid-2">' +
+              role.rounds.map(function (r) {
+                return '<div class="specialty-leaf"><strong class="small" style="color:var(--accent);">' + S.escapeHtml(r.round) + '</strong><div class="small muted mt-1">' + S.escapeHtml(r.detail) + '</div></div>';
+              }).join("") +
+            '</div>';
+        } else if (roleSubPage === 3) {
+          inner =
+            '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">' +
+              '<div><span class="eyebrow">Experience Bands</span><h3 style="margin:0;">Expectations from Freshers to 10 YOE</h3></div>' +
+              '<button class="btn btn-sm btn-secondary" id="toggleCompareYoeBtn">' + (compareAllYoe ? "Single Level View" : "Compare All 3 Side-by-Side") + '</button>' +
+            '</div>' +
+            (compareAllYoe
+              ? '<div class="grid-3">' + renderYoePanel(role.experienceLevels.fresher, "Freshers (0 YOE)") + renderYoePanel(role.experienceLevels.mid, "Early-Career (0\u20133 YOE)") + renderYoePanel(role.experienceLevels.senior, "Senior / Staff (5\u201310 YOE)") + '</div>'
+              : '<div class="yoe-switcher">' +
+                  '<button class="yoe-tab ' + (selectedYoe === "fresher" ? "active" : "") + '" data-pick-yoe="fresher"><strong>Freshers (0 YOE)</strong><div class="small muted">New Grads</div></button>' +
+                  '<button class="yoe-tab ' + (selectedYoe === "mid" ? "active" : "") + '" data-pick-yoe="mid"><strong>Early-Career (0\u20133 YOE)</strong><div class="small muted">First Job Switch</div></button>' +
+                  '<button class="yoe-tab ' + (selectedYoe === "senior" ? "active" : "") + '" data-pick-yoe="senior"><strong>Senior / Staff (5\u201310 YOE)</strong><div class="small muted">Architecture &amp; Lead</div></button>' +
+                '</div>' + renderYoePanel(expData, selectedYoe === "fresher" ? "Freshers (0 YOE)" : selectedYoe === "mid" ? "0\u20133 YOE" : "5\u201310 YOE"));
+        } else {
+          inner =
+            '<h3 class="mb-1">Practice Links for ' + S.escapeHtml(role.name) + '</h3>' +
+            '<div class="grid-2">' +
+              linked.map(function (res) {
+                return '<a class="resource-link-card" href="' + res.url + '" target="_blank" rel="noopener noreferrer"><div><span class="badge badge-info">' + S.escapeHtml(res.category) + '</span> <span class="badge badge-accent">' + S.escapeHtml(res.badge) + '</span><h4 style="margin:8px 0 4px;">' + S.escapeHtml(res.name) + '</h4><p class="small muted" style="margin:0;">' + S.escapeHtml(res.desc) + '</p></div><span class="visit-pill">Open &rarr;</span></a>';
+              }).join("") +
+            '</div>';
+        }
+
+        return (
+          '<div class="tabs-row">' +
+            '<button class="tab-btn ' + (roleGroup === "all" ? "active" : "") + '" data-role-group="all">All Roles (8)</button>' +
+            '<button class="tab-btn ' + (roleGroup === "engineering" ? "active" : "") + '" data-role-group="engineering">Engineering (SWE, DevOps, FDE)</button>' +
+            '<button class="tab-btn ' + (roleGroup === "data" ? "active" : "") + '" data-role-group="data">Data &amp; Analytics (BA, DA, DE)</button>' +
+            '<button class="tab-btn ' + (roleGroup === "ai" ? "active" : "") + '" data-role-group="ai">AI &amp; GenAI</button>' +
+          '</div>' +
+          '<div class="subjects-shell">' +
+            '<aside class="subject-sidebar">' +
+              visible.map(function (r) {
+                return '<button class="subject-nav-item ' + (r.id === role.id ? "active" : "") + '" data-pick-role="' + r.id + '"><span><strong>' + S.escapeHtml(r.name) + '</strong></span><span class="badge badge-accent" style="flex-shrink:0;">' + (roleBadgeMap[r.id] || "Tech") + '</span></button>';
+              }).join("") +
+            '</aside>' +
+            '<article class="card">' +
+              '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;"><span class="badge badge-info">' + S.escapeHtml(role.category) + '</span><span class="badge badge-success">Campus: ' + S.escapeHtml(role.collegeFriendly) + '</span></div>' +
+              '<h2 style="margin:4px 0;">' + S.escapeHtml(role.name) + '</h2>' +
+              '<div class="small muted"><strong>India Compensation:</strong> ' + S.escapeHtml(role.avgCompIndia) + '</div>' +
+              '<div class="subsegment-bar">' +
+                roleLabels.map(function (lbl, idx) {
+                  var n = idx + 1;
+                  return '<button class="subseg-btn ' + (roleSubPage === n ? "active" : "") + '" data-page-scope="roleSubPage" data-page-num="' + n + '">' + n + '. ' + lbl + '</button>';
+                }).join("") +
+              '</div>' +
+              inner +
+              S.renderPaginationBar(4, 1, roleSubPage, "roleSubPage", roleLabels) +
+            '</article>' +
+          '</div>'
+        );
+      }
+
+      function render() {
+        var root = document.getElementById("pageRoot");
+        root.innerHTML =
+          '<div class="section-header">' +
+            '<div>' +
+              '<span class="eyebrow">PrayasMantra &middot; Job Switch &amp; Career Growth</span>' +
+              '<h1>' + S.escapeHtml(PM.title) + '</h1>' +
+              '<p class="section-subtitle">' + S.escapeHtml(PM.subtitle) + '</p>' +
+            '</div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<a class="btn btn-sm btn-secondary" href="subjects.html?id=hld">HLD &amp; LLD Prep &rarr;</a>' +
+              '<a class="btn btn-sm btn-primary" href="codedisha.html">Practice on CodeDisha &rarr;</a>' +
+            '</div>' +
+          '</div>' +
+          '<div class="subsegment-bar">' +
+            '<button class="subseg-btn ' + (mainSeg === "playbooks" ? "active" : "") + '" data-pm-seg="playbooks">1. Job Switch Playbooks (0\u201310 YOE)</button>' +
+            '<button class="subseg-btn ' + (mainSeg === "roles" ? "active" : "") + '" data-pm-seg="roles">2. All 8 Roles &amp; Experience Matrix</button>' +
+          '</div>' +
+          (mainSeg === "playbooks" ? renderPlaybooks() : renderRolesMatrix());
+      }
+
+      document.addEventListener("click", function (e) {
+        var segBtn = e.target.closest("[data-pm-seg]");
+        if (segBtn) { mainSeg = segBtn.getAttribute("data-pm-seg"); render(); return; }
+
+        var grpBtn = e.target.closest("[data-role-group]");
+        if (grpBtn) { roleGroup = grpBtn.getAttribute("data-role-group"); roleSubPage = 1; render(); return; }
+
+        var roleBtn = e.target.closest("[data-pick-role]");
+        if (roleBtn) { selectedRoleId = roleBtn.getAttribute("data-pick-role"); roleSubPage = 1; render(); return; }
+
+        var yoeBtn = e.target.closest("[data-pick-yoe]");
+        if (yoeBtn) { selectedYoe = yoeBtn.getAttribute("data-pick-yoe"); render(); return; }
+
+        if (e.target.closest("#toggleCompareYoeBtn")) { compareAllYoe = !compareAllYoe; render(); return; }
+
+        var pBtn = e.target.closest("[data-page-scope]");
+        if (pBtn && !pBtn.disabled) {
+          var sc = pBtn.getAttribute("data-page-scope");
+          var pn = Number(pBtn.getAttribute("data-page-num"));
+          if (sc === "pmPlaybook") playbookPage = pn;
+          if (sc === "roleSubPage") roleSubPage = pn;
+          render();
+          window.scrollTo({ top: 140, behavior: "smooth" });
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

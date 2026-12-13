@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KaushalOps — Dashboard | OfferYatra, CodeDisha, Naukrineev &amp; PrayasMantra</title>
+  <meta name="description" content="KaushalOps: Product-grade engineering prep workspace for college students, off-campus applicants, and working professionals." />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("kaushalops_theme");
+        if (saved === "day" || saved === "night") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="siteChromeTop"></div>
+
+  <main class="main-container">
+    <div class="dash-grid">
+      <!-- Main Left Workspace -->
+      <div>
+        <div class="dash-greeting">
+          <h1 id="dashGreetingTitle">Good evening.</h1>
+          <p id="dashGreetingSub">Pick a semester, coding sheet, off-campus channel, or role switch track to get moving.</p>
+        </div>
+
+        <!-- Pinned Semesters & Core Subjects -->
+        <div class="mt-2">
+          <div class="small muted" style="font-weight:600;">Pinned Shortcuts &middot; Semesters &amp; Core</div>
+          <div class="pin-row">
+            <a class="pin-chip" href="offeryatra.html?year=year1&sem=1">Sem 1</a>
+            <a class="pin-chip" href="offeryatra.html?year=year1&sem=2">Sem 2</a>
+            <a class="pin-chip highlight" href="offeryatra.html?year=year2&sem=3">Sem 3 &middot; Active</a>
+            <a class="pin-chip" href="offeryatra.html?year=year2&sem=4">Sem 4</a>
+            <a class="pin-chip" href="offeryatra.html?year=year3&sem=5">Sem 5</a>
+            <a class="pin-chip" href="offeryatra.html?year=year3&sem=6">Sem 6</a>
+            <a class="pin-chip" href="offeryatra.html?year=year4&sem=7">Sem 7</a>
+            <a class="pin-chip" href="offeryatra.html?year=year4&sem=8">Sem 8</a>
+            <a class="pin-chip" href="subjects.html?id=os">OS</a>
+            <a class="pin-chip" href="subjects.html?id=dbms">DBMS</a>
+            <a class="pin-chip" href="subjects.html?id=lld">LLD</a>
+            <a class="pin-chip" href="subjects.html?id=hld">HLD</a>
+          </div>
+        </div>
+
+        <!-- OfferYatra Planner Banner (Technical Grid Texture) -->
+        <section class="planner-banner">
+          <div>
+            <span class="badge badge-info">OFFERYATRA &middot; Semester Planner</span>
+            <h2 style="margin:8px 0 3px;font-size:1.15rem;">Know what to study every semester and adjust as you go</h2>
+            <p class="small muted" style="margin:0;">Structured Year 1&ndash;4 milestones, CGPA guardrails, and track evolution across Semesters 1&ndash;8.</p>
+          </div>
+          <a class="btn btn-primary" href="offeryatra.html?year=year2&sem=3">Open Sem 3 Plan &rarr;</a>
+        </section>
+
+        <!-- Primary KaushalOps Portals -->
+        <div class="small muted mb-1" style="font-weight:600;">Explore Core Portals</div>
+        <div class="grid-4 mb-2" style="margin-bottom:20px;">
+          <div class="module-card">
+            <div>
+              <div class="module-card-head">
+                <span class="module-icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                </span>
+                <div>
+                  <h3 style="margin:0;font-size:0.95rem;">OfferYatra</h3>
+                  <div class="small muted">College Roadmap</div>
+                </div>
+              </div>
+              <p class="small muted mt-1" style="margin-bottom:0;">Semester 1&ndash;8 plans &amp; Year 1&ndash;4 checklists.</p>
+            </div>
+            <div class="module-meta">
+              <span>8 Semesters</span>
+              <a class="btn btn-secondary btn-sm" href="offeryatra.html">Explore &rarr;</a>
+            </div>
+          </div>
+
+          <div class="module-card">
+            <div>
+              <div class="module-card-head">
+                <span class="module-icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                </span>
+                <div>
+                  <h3 style="margin:0;font-size:0.95rem;">CodeDisha</h3>
+                  <div class="small muted">DSA &amp; Quant</div>
+                </div>
+              </div>
+              <p class="small muted mt-1" style="margin-bottom:0;">Tiered DSA table, Quant &amp; 25 practice links.</p>
+            </div>
+            <div class="module-meta">
+              <span>20 Patterns</span>
+              <a class="btn btn-secondary btn-sm" href="codedisha.html">Practice &rarr;</a>
+            </div>
+          </div>
+
+          <div class="module-card">
+            <div>
+              <div class="module-card-head">
+                <span class="module-icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                </span>
+                <div>
+                  <h3 style="margin:0;font-size:0.95rem;">Naukrineev</h3>
+                  <div class="small muted">Off-Campus</div>
+                </div>
+              </div>
+              <p class="small muted mt-1" style="margin-bottom:0;">Referrals, cold emails, hackathons &amp; portals.</p>
+            </div>
+            <div class="module-meta">
+              <span>6 Portals</span>
+              <a class="btn btn-secondary btn-sm" href="naukrineev.html">Explore &rarr;</a>
+            </div>
+          </div>
+
+          <div class="module-card">
+            <div>
+              <div class="module-card-head">
+                <span class="module-icon-box" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                </span>
+                <div>
+                  <h3 style="margin:0;font-size:0.95rem;">PrayasMantra</h3>
+                  <div class="small muted">Job Switch</div>
+                </div>
+              </div>
+              <p class="small muted mt-1" style="margin-bottom:0;">0&ndash;10 YOE tracks across SWE, Data &amp; GenAI.</p>
+            </div>
+            <div class="module-meta">
+              <span>8 Roles</span>
+              <a class="btn btn-secondary btn-sm" href="prayasmantra.html">Explore &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Technical Subjects & Placement Tree Row -->
+        <div class="small muted mb-1" style="font-weight:600;">Popular Technical Topics</div>
+        <div class="grid-4">
+          <div class="module-card">
+            <div>
+              <h4 style="margin:0 0 4px;font-size:0.9rem;">Operating Systems &amp; DBMS</h4>
+              <div class="small muted">Deadlocks, Paging, B+ Trees, ACID &amp; SQL</div>
+            </div>
+            <div class="module-meta">
+              <span>10 Topics</span>
+              <a class="btn btn-secondary btn-sm" href="subjects.html?id=os">Read &rarr;</a>
+            </div>
+          </div>
+
+          <div class="module-card">
+            <div>
+              <h4 style="margin:0 0 4px;font-size:0.9rem;">System Design (LLD + HLD)</h4>
+              <div class="small muted">SOLID, Parking Lot, Sharding &amp; Caching</div>
+            </div>
+            <div class="module-meta">
+              <span>10 Blueprints</span>
+              <a class="btn btn-secondary btn-sm" href="subjects.html?id=lld">Read &rarr;</a>
+            </div>
+          </div>
+
+          <div class="module-card">
+            <div>
+              <h4 style="margin:0 0 4px;font-size:0.9rem;">Placement Weightage Tree</h4>
+              <div class="small muted">Product vs Startup vs Service breakdown</div>
+            </div>
+            <div class="module-meta">
+              <span>3 Tiers</span>
+              <a class="btn btn-secondary btn-sm" href="placements.html">Inspect &rarr;</a>
+            </div>
+          </div>
+
+          <div class="module-card">
+            <div>
+              <h4 style="margin:0 0 4px;font-size:0.9rem;">Open Source &amp; GSoC</h4>
+              <div class="small muted">7-Step PR workflow, LFX &amp; MLH</div>
+            </div>
+            <div class="module-meta">
+              <span>4 Programs</span>
+              <a class="btn btn-secondary btn-sm" href="opensource.html">Guide &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Utility Rail (Product-Dense Sidebar) -->
+      <aside style="display:flex;flex-direction:column;gap:14px;">
+        <!-- Quick Redirect Form -->
+        <form class="card" id="homeQuickRedirectForm">
+          <span class="eyebrow">Direct Redirect</span>
+          <h3 style="margin:3px 0 10px;font-size:0.98rem;">Jump to Your Stage</h3>
+
+          <label class="small muted" for="quickStageSelect" style="display:block;margin-bottom:4px;">Semester or Experience</label>
+          <select id="quickStageSelect" class="filter-select" style="width:100%;margin-bottom:9px;">
+            <option value="sem-1">1st Year &middot; Sem 1 (OfferYatra)</option>
+            <option value="sem-2">1st Year &middot; Sem 2 (OfferYatra)</option>
+            <option value="sem-3" selected>2nd Year &middot; Sem 3 (OfferYatra)</option>
+            <option value="sem-4">2nd Year &middot; Sem 4 (OfferYatra)</option>
+            <option value="sem-5">3rd Year &middot; Sem 5 (OfferYatra)</option>
+            <option value="sem-6">3rd Year &middot; Sem 6 (OfferYatra)</option>
+            <option value="sem-7">4th Year &middot; Sem 7 (OfferYatra)</option>
+            <option value="sem-8">4th Year &middot; Sem 8 (OfferYatra)</option>
+            <option value="offcampus">Fresher Off-Campus (Naukrineev)</option>
+            <option value="switch-mid">Job Switch &middot; 0&ndash;3 YOE (PrayasMantra)</option>
+            <option value="switch-senior">Job Switch &middot; 5&ndash;10 YOE (PrayasMantra)</option>
+          </select>
+
+          <label class="small muted" for="quickTrackSelect" style="display:block;margin-bottom:4px;">Career Track</label>
+          <select id="quickTrackSelect" class="filter-select" style="width:100%;margin-bottom:12px;">
+            <option value="sde">Software Development (SDE)</option>
+            <option value="web">Full-Stack Web Development</option>
+            <option value="backend">Backend &amp; Systems</option>
+            <option value="aiml">AI / ML &amp; GenAI</option>
+            <option value="oss">Open Source &amp; DevOps</option>
+          </select>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">Open Dedicated Page &rarr;</button>
+        </form>
+
+        <!-- Problem of the Day -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="eyebrow">CodeDisha Spotlight</span>
+            <span class="badge badge-warning">Medium</span>
+          </div>
+          <h3 style="margin:6px 0 4px;font-size:0.98rem;">Design an LRU Cache</h3>
+          <p class="small muted" style="margin:0 0 12px;">HashMap + Doubly Linked List in O(1). Top pick across Startup &amp; Product interviews.</p>
+          <a class="btn btn-secondary btn-sm" style="width:100%;" href="codedisha.html?q=LRU%20Cache">Solve Problem &rarr;</a>
+        </div>
+
+        <!-- Progress Snapshot -->
+        <div class="card" id="dashProgressCard">
+          <span class="eyebrow">Your Progress</span>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;">
+            <strong id="dashProgCount" style="font-size:1.3rem;">0 / 62</strong>
+            <span class="small muted" id="dashProgPct">0%</span>
+          </div>
+          <div class="progress-bar-track"><div class="progress-bar-fill" id="dashProgBar" style="width:0%"></div></div>
+          <div class="small muted" id="dashProgBreak">Tracks DSA, CS Topics &amp; Year Milestones</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="siteChromeFooter"></div>
+
+  <script src="data/roadmap.js"></script>
+  <script src="data/subjects.js"></script>
+  <script src="data/dsa.js"></script>
+  <script src="data/roles.js"></script>
+  <script src="data/resources.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    (function () {
+      var S = window.KaushalShell;
+      var CA = window.CAMPUS_ATLAS;
+      S.mountChrome("home");
+
+      // Time-aware engineering greeting
+      var hr = new Date().getHours();
+      var gTitle = document.getElementById("dashGreetingTitle");
+      var gSub = document.getElementById("dashGreetingSub");
+      if (gTitle && gSub) {
+        if (hr < 5) {
+          gTitle.textContent = "Still up?";
+          gSub.textContent = "The world sleeps. Engineers like you use the quiet to get ahead.";
+        } else if (hr < 12) {
+          gTitle.textContent = "Good morning.";
+          gSub.textContent = "Crisp winter morning. Pick one topic or two problems to stack momentum today.";
+        } else if (hr < 17) {
+          gTitle.textContent = "Good afternoon.";
+          gSub.textContent = "Jump directly into your semester roadmap, coding practice, or role switch plan.";
+        } else {
+          gTitle.textContent = "Good evening.";
+          gSub.textContent = "Review a core subject, solve a pattern on CodeDisha, or prep your next switch.";
+        }
+      }
+
+      // Populate progress snapshot
+      var dsaDone = CA.DSA_QUESTIONS.filter(function (q) { return !!S.state.completedItems[q.id]; }).length;
+      var subjTotal = CA.SUBJECTS.reduce(function (a, s) { return a + s.topics.length; }, 0);
+      var yrTotal = CA.ROADMAP.years.reduce(function (a, y) { return a + y.checklist.length; }, 0);
+      var totalAll = CA.DSA_QUESTIONS.length + subjTotal + yrTotal;
+      var doneAll = Object.keys(S.state.completedItems).filter(function (k) { return S.state.completedItems[k]; }).length;
+      var pct = totalAll ? Math.round((doneAll / totalAll) * 100) : 0;
+      document.getElementById("dashProgCount").textContent = doneAll + " / " + totalAll;
+      document.getElementById("dashProgPct").textContent = pct + "%";
+      document.getElementById("dashProgBar").style.width = pct + "%";
+      document.getElementById("dashProgBreak").textContent = dsaDone + "/" + CA.DSA_QUESTIONS.length + " DSA solved";
+
+      // Direct redirect form
+      var form = document.getElementById("homeQuickRedirectForm");
+      if (form) {
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var stage = document.getElementById("quickStageSelect").value;
+          var track = document.getElementById("quickTrackSelect").value;
+          S.state.profile.track = track;
+          S.saveState();
+
+          if (stage.indexOf("sem-") === 0) {
+            var semNum = Number(stage.split("-")[1]);
+            var yr = semNum <= 2 ? "year1" : semNum <= 4 ? "year2" : semNum <= 6 ? "year3" : "year4";
+            window.location.href = "offeryatra.html?year=" + yr + "&sem=" + semNum + "&track=" + encodeURIComponent(track);
+          } else if (stage === "offcampus") {
+            window.location.href = "naukrineev.html";
+          } else if (stage === "switch-mid") {
+            window.location.href = "prayasmantra.html?yoe=mid";
+          } else if (stage === "switch-senior") {
+            window.location.href = "prayasmantra.html?yoe=senior";
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

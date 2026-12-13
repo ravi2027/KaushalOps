@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Placement Hierarchy &amp; Weightages | KaushalOps</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("kaushalops_theme");
+        if (saved === "day" || saved === "night") document.documentElement.setAttribute("data-theme", saved);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="siteChromeTop"></div>
+  <main class="main-container" id="pageRoot"></main>
+  <div id="siteChromeFooter"></div>
+
+  <script src="data/roadmap.js"></script>
+  <script src="data/placements.js"></script>
+  <script src="data/subjects.js"></script>
+  <script src="data/dsa.js"></script>
+  <script src="data/roles.js"></script>
+  <script src="data/resources.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    (function () {
+      var S = window.KaushalShell;
+      var P = window.CAMPUS_ATLAS.PLACEMENTS;
+      S.mountChrome("placements");
+
+      var selectedTierId = S.getQueryParam("tier") || "product";
+      var subSeg = "tree";
+      var expandedSubj = "";
+
+      function getTargetHref(subj) {
+        if (subj.targetView === "dsa") return "codedisha.html?tier=" + (subj.targetFilter || "all");
+        if (subj.targetView === "subjects") return "subjects.html?id=" + (subj.targetSubject || "os");
+        if (subj.targetView === "opensource") return "opensource.html";
+        return "offeryatra.html";
+      }
+
+      function render() {
+        var root = document.getElementById("pageRoot");
+        var activeIdx = P.tiers.findIndex(function (t) { return t.id === selectedTierId; });
+        if (activeIdx === -1) activeIdx = 0;
+        var activeTier = P.tiers[activeIdx];
+        var activeSubj = activeTier.subjects.find(function (s) { return s.id === expandedSubj; }) || activeTier.subjects[0];
+        expandedSubj = activeSubj.id;
+
+        root.innerHTML =
+          '<div class="section-header">' +
+            '<div>' +
+              '<span class="eyebrow">Placement Resource Hierarchy</span>' +
+              '<h1>' + S.escapeHtml(P.title) + '</h1>' +
+              '<p class="section-subtitle">' + S.escapeHtml(P.subtitle) + '</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="hierarchy-layout">' +
+            '<aside class="tree-tier-list">' +
+              '<div class="small muted" style="font-weight:700;">LEVEL 1 &middot; COMPANY TIER</div>' +
+              P.tiers.map(function (t, idx) {
+                return '<button class="tier-node ' + (t.id === activeTier.id ? "active" : "") + '" data-sel-tier="' + t.id + '"><span class="badge ' + t.badgeClass + '">' + (idx + 1) + '. ' + S.escapeHtml(t.shortName) + '</span><h3 style="margin:7px 0 3px;font-size:0.98rem;">' + S.escapeHtml(t.name) + '</h3><div class="small muted">Range: <strong>' + S.escapeHtml(t.packageRange) + '</strong></div></button>';
+              }).join("") +
+            '</aside>' +
+            '<div class="tree-canvas">' +
+              '<div class="breadcrumb-bar"><span>Campus Placements</span><span>&rsaquo;</span><button data-sel-tier="' + activeTier.id + '">' + S.escapeHtml(activeTier.shortName) + '</button><span>&rsaquo;</span><span>' + (subSeg === "rounds" ? "Hiring Rounds" : S.escapeHtml(activeSubj.name)) + '</span></div>' +
+              '<span class="badge ' + activeTier.badgeClass + '">' + S.escapeHtml(activeTier.packageRange) + '</span>' +
+              '<h2 style="margin:6px 0 4px;">' + S.escapeHtml(activeTier.name) + '</h2>' +
+              '<div class="small muted">Recruiters: <strong>' + S.escapeHtml(activeTier.examples.join(" \u00B7 ")) + '</strong></div>' +
+              '<div class="analogy-box"><strong>Overview:</strong>' + S.escapeHtml(activeTier.class12Analogy) + '</div>' +
+              '<div class="subsegment-bar">' +
+                '<button class="subseg-btn ' + (subSeg === "tree" ? "active" : "") + '" data-p-sub="tree">1. Subject Weightages &amp; Specialties</button>' +
+                '<button class="subseg-btn ' + (subSeg === "rounds" ? "active" : "") + '" data-p-sub="rounds">2. Hiring Rounds</button>' +
+              '</div>' +
+              (subSeg === "rounds"
+                ? '<div class="grid-2">' + activeTier.hiringRounds.map(function (r) { return '<div class="specialty-leaf"><strong class="small" style="color:var(--accent);">' + S.escapeHtml(r.round) + '</strong><div class="small muted mt-1">' + S.escapeHtml(r.detail) + '</div></div>'; }).join("") + '</div>'
+                : '<div class="tree-branch-group">' + activeTier.subjects.map(function (subj) {
+                    var isExp = subj.id === activeSubj.id;
+                    return (
+                      '<div class="tree-subject-node ' + (isExp ? "expanded" : "") + '" data-exp-subj="' + subj.id + '">' +
+                        '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;"><strong style="font-size:0.98rem;">' + S.escapeHtml(subj.name) + '</strong><span class="badge badge-accent">' + subj.weight + '% Weight</span></div>' +
+                        '<div class="weight-bar-row"><div class="weight-bar-track"><div class="weight-bar-fill" style="width:' + subj.weight + '%"></div></div><strong class="small">' + subj.weight + '%</strong></div>' +
+                        '<p class="small muted" style="margin:7px 0 0;">' + S.escapeHtml(subj.summary) + '</p>' +
+                        (isExp ? '<div class="specialty-tree">' + subj.specialties.map(function (sp) {
+                          return '<div class="specialty-leaf"><div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;"><span class="badge ' + (sp.priority === "Must Master" ? "badge-danger" : "badge-info") + '">' + S.escapeHtml(sp.priority) + '</span><span class="small muted">' + S.escapeHtml(sp.weightNote) + '</span></div><strong class="small" style="display:block;margin-top:6px;">' + S.escapeHtml(sp.title) + '</strong><p class="small muted" style="margin:4px 0 0;">' + S.escapeHtml(sp.detail) + '</p></div>';
+                        }).join("") + '</div><div class="mt-2"><a class="btn btn-sm btn-primary" href="' + getTargetHref(subj) + '">Open Study Page &rarr;</a></div>' : '<div class="small mt-1" style="color:var(--accent);font-weight:600;">Click to expand ' + subj.specialties.length + ' specialties</div>') +
+                      '</div>'
+                    );
+                  }).join("") + '</div>') +
+              S.renderPaginationBar(P.tiers.length, 1, activeIdx + 1, "tierPage", P.tiers.map(function (t) { return t.shortName; })) +
+            '</div>' +
+          '</div>';
+      }
+
+      document.addEventListener("click", function (e) {
+        var tBtn = e.target.closest("[data-sel-tier]");
+        if (tBtn) { selectedTierId = tBtn.getAttribute("data-sel-tier"); expandedSubj = ""; render(); return; }
+        var sBtn = e.target.closest("[data-p-sub]");
+        if (sBtn) { subSeg = sBtn.getAttribute("data-p-sub"); render(); return; }
+        var eBtn = e.target.closest("[data-exp-subj]");
+        if (eBtn && !e.target.closest("a")) { expandedSubj = eBtn.getAttribute("data-exp-subj"); render(); return; }
+        var pBtn = e.target.closest("[data-page-scope='tierPage']");
+        if (pBtn && !pBtn.disabled) {
+          var idx = Number(pBtn.getAttribute("data-page-num")) - 1;
+          if (P.tiers[idx]) { selectedTierId = P.tiers[idx].id; expandedSubj = ""; render(); }
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

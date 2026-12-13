@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeDisha — DSA Practice Set, Quant &amp; Links | KaushalOps</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("kaushalops_theme");
+        if (saved === "day" || saved === "night") document.documentElement.setAttribute("data-theme", saved);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="siteChromeTop"></div>
+  <main class="main-container" id="pageRoot"></main>
+  <div id="siteChromeFooter"></div>
+
+  <script src="data/roadmap.js"></script>
+  <script src="data/subjects.js"></script>
+  <script src="data/dsa.js"></script>
+  <script src="data/roles.js"></script>
+  <script src="data/resources.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    (function () {
+      var S = window.KaushalShell;
+      var CA = window.CAMPUS_ATLAS;
+      S.mountChrome("codedisha");
+
+      var activeTab = S.getQueryParam("tab") === "links" ? "links" : "dsa";
+      var dsaFilters = {
+        tier: S.getQueryParam("tier") || "all",
+        topic: "all",
+        difficulty: "all",
+        status: "all",
+        query: S.getQueryParam("q") || ""
+      };
+      var dsaPage = 1;
+      var dsaPageSize = 8;
+      var resCategory = S.getQueryParam("cat") || "all";
+      var resQuery = "";
+      var resPage = 1;
+      var resPageSize = 6;
+
+      function getFilteredDsa() {
+        return CA.DSA_QUESTIONS.filter(function (q) {
+          if (dsaFilters.tier !== "all" && q.tiers.indexOf(dsaFilters.tier) === -1) return false;
+          if (dsaFilters.topic !== "all" && q.topic !== dsaFilters.topic) return false;
+          if (dsaFilters.difficulty !== "all" && q.difficulty !== dsaFilters.difficulty) return false;
+          var solved = !!S.state.completedItems[q.id];
+          if (dsaFilters.status === "solved" && !solved) return false;
+          if (dsaFilters.status === "todo" && solved) return false;
+          if (dsaFilters.query.trim()) {
+            var n = dsaFilters.query.trim().toLowerCase();
+            var h = (q.title + " " + q.topic + " " + q.companies.join(" ") + " " + q.plainEnglish).toLowerCase();
+            if (h.indexOf(n) === -1) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderDsaTableHtml() {
+        var filtered = getFilteredDsa();
+        var totalPages = Math.max(1, Math.ceil(filtered.length / dsaPageSize));
+        if (dsaPage > totalPages) dsaPage = totalPages;
+        var start = (dsaPage - 1) * dsaPageSize;
+        var items = filtered.slice(start, start + dsaPageSize);
+        var tierLbl = { product: "Product", startup: "Startup", service: "Service" };
+        var diffBdg = { Easy: "badge-success", Medium: "badge-warning", Hard: "badge-danger" };
+
+        if (!filtered.length) {
+          return '<div class="card"><strong>No matching problems.</strong><p class="small muted">Reset filters to view all problems.</p><button class="btn btn-sm btn-secondary" id="resetDsaBtn">Reset Filters</button></div>';
+        }
+
+        var rows = items.map(function (q, idx) {
+          var solved = !!S.state.completedItems[q.id];
+          var exp = !!S.state.expandedDsa[q.id];
+          var num = start + idx + 1;
+          var html =
+            '<tr class="data-row">' +
+              '<td style="width:36px;"><button class="row-status-dot ' + (solved ? "done" : "") + '" data-toggle-done="' + q.id + '" title="Toggle Solved">' + (solved ? "\u2713" : "") + '</button></td>' +
+              '<td><strong style="cursor:pointer;" data-toggle-dsa="' + q.id + '">' + num + ". " + S.escapeHtml(q.title) + '</strong><div class="small muted">' + S.escapeHtml(q.plainEnglish) + '</div></td>' +
+              '<td><span class="badge ' + diffBdg[q.difficulty] + '">' + q.difficulty + '</span></td>' +
+              '<td><span class="badge badge-purple">' + S.escapeHtml(q.topic) + '</span></td>' +
+              '<td><div class="small">' + S.escapeHtml(q.companies.slice(0, 3).join(", ")) + '</div><div class="small muted">' + q.tiers.map(function (t) { return tierLbl[t]; }).join(" \u00B7 ") + '</div></td>' +
+              '<td style="text-align:right;white-space:nowrap;"><button class="btn btn-sm btn-secondary" data-toggle-dsa="' + q.id + '">' + (exp ? "Hide" : "Approach") + '</button></td>' +
+            '</tr>';
+
+          if (exp) {
+            html +=
+              '<tr class="detail-row"><td colspan="6">' +
+                '<div class="small" style="display:grid;gap:6px;">' +
+                  '<div><strong>Why Asked:</strong> ' + S.escapeHtml(q.whyAsked) + '</div>' +
+                  '<div><strong>Approach:</strong> ' + S.escapeHtml(q.approach) + '</div>' +
+                  '<div><strong>Complexity:</strong> <code>' + S.escapeHtml(q.complexity) + '</code> &nbsp;&middot;&nbsp; <strong>Edge Cases:</strong> ' + S.escapeHtml(q.edgeCases) + '</div>' +
+                '</div>' +
+              '</td></tr>';
+          }
+          return html;
+        }).join("");
+
+        return (
+          '<div class="data-table-wrap">' +
+            '<table class="data-table">' +
+              '<thead><tr><th></th><th>Problem</th><th>Difficulty</th><th>Topic</th><th>Companies / Tier</th><th style="text-align:right;">Notes</th></tr></thead>' +
+              '<tbody>' + rows + '</tbody>' +
+            '</table>' +
+          '</div>' +
+          S.renderPaginationBar(filtered.length, dsaPageSize, dsaPage, "dsaPage")
+        );
+      }
+
+      function renderLinksGridHtml() {
+        var filtered = CA.RESOURCES.links.filter(function (l) {
+          if (resCategory !== "all" && l.category !== resCategory) return false;
+          if (resQuery.trim()) {
+            var n = resQuery.trim().toLowerCase();
+            if ((l.name + " " + l.category + " " + l.badge + " " + l.desc).toLowerCase().indexOf(n) === -1) return false;
+          }
+          return true;
+        });
+        var totalPages = Math.max(1, Math.ceil(filtered.length / resPageSize));
+        if (resPage > totalPages) resPage = totalPages;
+        var items = filtered.slice((resPage - 1) * resPageSize, resPage * resPageSize);
+        if (!filtered.length) return '<div class="card"><strong>No matching platforms.</strong></div>';
+
+        return '<div class="grid-3">' + items.map(function (res) {
+          return (
+            '<a class="resource-link-card" href="' + res.url + '" target="_blank" rel="noopener noreferrer">' +
+              '<div>' +
+                '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;">' +
+                  '<span class="badge badge-info">' + S.escapeHtml(res.category) + '</span>' +
+                  '<span class="badge badge-accent">' + S.escapeHtml(res.badge) + '</span>' +
+                '</div>' +
+                '<h3 style="margin:10px 0 6px;font-size:1rem;">' + S.escapeHtml(res.name) + '</h3>' +
+                '<p class="small muted" style="margin:0;">' + S.escapeHtml(res.desc) + '</p>' +
+              '</div>' +
+              '<span class="visit-pill">Open ' + S.escapeHtml(res.name) + ' &rarr;</span>' +
+            '</a>'
+          );
+        }).join("") + '</div>' + S.renderPaginationBar(filtered.length, resPageSize, resPage, "resPage");
+      }
+
+      function countByDiff(diff) {
+        var all = CA.DSA_QUESTIONS.filter(function (q) { return q.difficulty === diff; });
+        var done = all.filter(function (q) { return !!S.state.completedItems[q.id]; }).length;
+        return done + "/" + all.length;
+      }
+
+      function render() {
+        var root = document.getElementById("pageRoot");
+        var topics = [];
+        CA.DSA_QUESTIONS.forEach(function (q) { if (topics.indexOf(q.topic) === -1) topics.push(q.topic); });
+        var categories = ["all"];
+        CA.RESOURCES.links.forEach(function (l) { if (categories.indexOf(l.category) === -1) categories.push(l.category); });
+
+        var solvedCount = CA.DSA_QUESTIONS.filter(function (q) { return !!S.state.completedItems[q.id]; }).length;
+        var totalCount = CA.DSA_QUESTIONS.length;
+        var pct = Math.round((solvedCount / totalCount) * 100);
+
+        var bodyHtml = "";
+        if (activeTab === "dsa") {
+          bodyHtml =
+            '<div class="tabs-row">' +
+              '<button class="tab-btn ' + (dsaFilters.tier === "all" ? "active" : "") + '" data-dsa-tier="all">All Tiers</button>' +
+              '<button class="tab-btn ' + (dsaFilters.tier === "product" ? "active" : "") + '" data-dsa-tier="product">Product-Based</button>' +
+              '<button class="tab-btn ' + (dsaFilters.tier === "startup" ? "active" : "") + '" data-dsa-tier="startup">Startups</button>' +
+              '<button class="tab-btn ' + (dsaFilters.tier === "service" ? "active" : "") + '" data-dsa-tier="service">Service-Based</button>' +
+            '</div>' +
+            '<div class="filter-bar">' +
+              '<input type="text" class="filter-input" id="dsaSearchBox" value="' + S.escapeHtml(dsaFilters.query) + '" placeholder="Search problems or companies (e.g., LRU, TCS, Amazon)..." />' +
+              '<select class="filter-select" id="dsaTopicSel"><option value="all">All Topics</option>' + topics.map(function (t) { return '<option value="' + S.escapeHtml(t) + '" ' + (dsaFilters.topic === t ? "selected" : "") + '>' + S.escapeHtml(t) + '</option>'; }).join("") + '</select>' +
+              '<select class="filter-select" id="dsaDiffSel"><option value="all">All Difficulties</option><option value="Easy" ' + (dsaFilters.difficulty === "Easy" ? "selected" : "") + '>Easy</option><option value="Medium" ' + (dsaFilters.difficulty === "Medium" ? "selected" : "") + '>Medium</option><option value="Hard" ' + (dsaFilters.difficulty === "Hard" ? "selected" : "") + '>Hard</option></select>' +
+              '<select class="filter-select" id="dsaStatusSel"><option value="all">All Status</option><option value="todo" ' + (dsaFilters.status === "todo" ? "selected" : "") + '>To Practice</option><option value="solved" ' + (dsaFilters.status === "solved" ? "selected" : "") + '>Solved Only</option></select>' +
+              '<select class="filter-select" id="dsaSizeSel"><option value="8" ' + (dsaPageSize === 8 ? "selected" : "") + '>8 / page</option><option value="12" ' + (dsaPageSize === 12 ? "selected" : "") + '>12 / page</option><option value="20" ' + (dsaPageSize === 20 ? "selected" : "") + '>All (20)</option></select>' +
+            '</div>' +
+            '<div id="dsaWrap">' + renderDsaTableHtml() + '</div>';
+        } else {
+          bodyHtml =
+            '<section class="card mb-2" style="margin-bottom:16px;">' +
+              '<span class="eyebrow">Quant &amp; Aptitude Blueprint</span>' +
+              '<h2 style="margin:4px 0 10px;">High-Yield Quantitative Topics</h2>' +
+              '<div class="grid-4">' +
+                CA.RESOURCES.quantTopics.map(function (qt) {
+                  return '<div class="specialty-leaf"><span class="badge badge-warning">' + S.escapeHtml(qt.weight) + '</span><strong class="small" style="display:block;margin-top:6px;">' + S.escapeHtml(qt.name) + '</strong><p class="small muted" style="margin:4px 0 0;">' + S.escapeHtml(qt.tip) + '</p></div>';
+                }).join("") +
+              '</div>' +
+            '</section>' +
+            '<div class="filter-bar" style="flex-direction:column;align-items:stretch;">' +
+              '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">' +
+                '<input type="text" class="filter-input" id="resSearchBox" value="' + S.escapeHtml(resQuery) + '" placeholder="Filter links (e.g., Quant, SQL, Mock, Kubernetes, RAG)..." />' +
+                '<select class="filter-select" id="resSizeSel"><option value="6" ' + (resPageSize === 6 ? "selected" : "") + '>6 / page</option><option value="9" ' + (resPageSize === 9 ? "selected" : "") + '>9 / page</option><option value="25" ' + (resPageSize === 25 ? "selected" : "") + '>All (' + CA.RESOURCES.links.length + ')</option></select>' +
+              '</div>' +
+              '<div class="tabs-row" style="margin-bottom:0;">' +
+                categories.map(function (cat) {
+                  return '<button class="tab-btn ' + (resCategory === cat ? "active" : "") + '" data-res-cat="' + S.escapeHtml(cat) + '">' + S.escapeHtml(cat === "all" ? "All Platforms (" + CA.RESOURCES.links.length + ")" : cat) + '</button>';
+                }).join("") +
+              '</div>' +
+            '</div>' +
+            '<div id="resWrap">' + renderLinksGridHtml() + '</div>';
+        }
+
+        root.innerHTML =
+          '<div class="section-header">' +
+            '<div>' +
+              '<span class="eyebrow">CodeDisha &middot; Practice Set</span>' +
+              '<h1>DSA Practice Set, Quant &amp; External Platforms</h1>' +
+              '<p class="section-subtitle">Click the status circle to mark problems solved, or expand Approach for optimal Big-O intuition and edge cases.</p>' +
+            '</div>' +
+            '<div class="card" style="padding:10px 14px;min-width:250px;">' +
+              '<div class="small" style="display:flex;justify-content:space-between;"><span>Your Progress</span><strong>' + solvedCount + '/' + totalCount + ' (' + pct + '%)</strong></div>' +
+              '<div class="progress-bar-track"><div class="progress-bar-fill" style="width:' + pct + '%"></div></div>' +
+              '<div class="small muted" style="display:flex;justify-content:space-between;font-size:0.74rem;"><span>Easy ' + countByDiff("Easy") + '</span><span>Med ' + countByDiff("Medium") + '</span><span>Hard ' + countByDiff("Hard") + '</span></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="subsegment-bar">' +
+            '<button class="subseg-btn ' + (activeTab === "dsa" ? "active" : "") + '" data-cd-tab="dsa">1. DSA Practice Table</button>' +
+            '<button class="subseg-btn ' + (activeTab === "links" ? "active" : "") + '" data-cd-tab="links">2. Quant Blueprint &amp; 25 Practice Links</button>' +
+          '</div>' +
+          bodyHtml;
+      }
+
+      document.addEventListener("click", function (e) {
+        var tabBtn = e.target.closest("[data-cd-tab]");
+        if (tabBtn) { activeTab = tabBtn.getAttribute("data-cd-tab"); render(); return; }
+
+        var tierBtn = e.target.closest("[data-dsa-tier]");
+        if (tierBtn) { dsaFilters.tier = tierBtn.getAttribute("data-dsa-tier"); dsaPage = 1; render(); return; }
+
+        var resCatBtn = e.target.closest("[data-res-cat]");
+        if (resCatBtn) { resCategory = resCatBtn.getAttribute("data-res-cat"); resPage = 1; render(); return; }
+
+        var doneBtn = e.target.closest("[data-toggle-done]");
+        if (doneBtn) { S.toggleCompleted(doneBtn.getAttribute("data-toggle-done")); render(); return; }
+
+        var expBtn = e.target.closest("[data-toggle-dsa]");
+        if (expBtn) {
+          var id = expBtn.getAttribute("data-toggle-dsa");
+          S.state.expandedDsa[id] = !S.state.expandedDsa[id];
+          S.saveState();
+          document.getElementById("dsaWrap").innerHTML = renderDsaTableHtml();
+          return;
+        }
+
+        if (e.target.closest("#resetDsaBtn")) {
+          dsaFilters = { tier: "all", topic: "all", difficulty: "all", status: "all", query: "" };
+          dsaPage = 1;
+          render();
+          return;
+        }
+
+        var pageBtn = e.target.closest("[data-page-scope]");
+        if (pageBtn && !pageBtn.disabled) {
+          var sc = pageBtn.getAttribute("data-page-scope");
+          var pn = Number(pageBtn.getAttribute("data-page-num"));
+          if (sc === "dsaPage") { dsaPage = pn; document.getElementById("dsaWrap").innerHTML = renderDsaTableHtml(); }
+          if (sc === "resPage") { resPage = pn; document.getElementById("resWrap").innerHTML = renderLinksGridHtml(); }
+          window.scrollTo({ top: 140, behavior: "smooth" });
+        }
+      });
+
+      document.addEventListener("change", function (e) {
+        if (e.target.id === "dsaTopicSel") { dsaFilters.topic = e.target.value; dsaPage = 1; render(); }
+        if (e.target.id === "dsaDiffSel") { dsaFilters.difficulty = e.target.value; dsaPage = 1; render(); }
+        if (e.target.id === "dsaStatusSel") { dsaFilters.status = e.target.value; dsaPage = 1; render(); }
+        if (e.target.id === "dsaSizeSel") { dsaPageSize = Number(e.target.value); dsaPage = 1; render(); }
+        if (e.target.id === "resSizeSel") { resPageSize = Number(e.target.value); resPage = 1; render(); }
+      });
+
+      document.addEventListener("input", function (e) {
+        if (e.target.id === "dsaSearchBox") { dsaFilters.query = e.target.value; dsaPage = 1; document.getElementById("dsaWrap").innerHTML = renderDsaTableHtml(); }
+        if (e.target.id === "resSearchBox") { resQuery = e.target.value; resPage = 1; document.getElementById("resWrap").innerHTML = renderLinksGridHtml(); }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

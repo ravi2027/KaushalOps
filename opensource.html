@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open Source Contribution Hub | KaushalOps</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("kaushalops_theme");
+        if (saved === "day" || saved === "night") document.documentElement.setAttribute("data-theme", saved);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="siteChromeTop"></div>
+  <main class="main-container" id="pageRoot"></main>
+  <div id="siteChromeFooter"></div>
+
+  <script src="data/roadmap.js"></script>
+  <script src="data/subjects.js"></script>
+  <script src="data/dsa.js"></script>
+  <script src="data/roles.js"></script>
+  <script src="data/resources.js"></script>
+  <script src="data/opensource.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    (function () {
+      var S = window.KaushalShell;
+      var OSS = window.CAMPUS_ATLAS.OPENSOURCE;
+      S.mountChrome("opensource");
+
+      var subSeg = "workflow";
+      var gitStep = 1;
+
+      function render() {
+        var root = document.getElementById("pageRoot");
+        var stepObj = OSS.gitWorkflow.find(function (s) { return s.step === gitStep; }) || OSS.gitWorkflow[0];
+        var body = "";
+
+        if (subSeg === "workflow") {
+          body =
+            '<section class="card">' +
+              '<span class="eyebrow">Step-by-Step Pull Request Guide</span>' +
+              '<h2 style="margin:4px 0 12px;">Your First Pull Request in 7 Steps</h2>' +
+              '<div class="qa-card" style="margin-bottom:0;">' +
+                '<span class="badge badge-info">Step ' + stepObj.step + ' of ' + OSS.gitWorkflow.length + '</span>' +
+                '<h3 style="margin:8px 0 6px;">' + S.escapeHtml(stepObj.title) + '</h3>' +
+                '<p class="small muted">' + S.escapeHtml(stepObj.detail) + '</p>' +
+                '<pre class="code-block"><code>' + S.escapeHtml(stepObj.cmd) + '</code></pre>' +
+              '</div>' +
+              S.renderPaginationBar(OSS.gitWorkflow.length, 1, stepObj.step, "gitStep", OSS.gitWorkflow.map(function (s) { return "Step " + s.step; })) +
+            '</section>';
+        } else if (subSeg === "programs") {
+          body = '<div class="grid-2">' + OSS.programs.map(function (p) {
+            return '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><h3 style="margin:0;">' + S.escapeHtml(p.name) + '</h3><span class="badge badge-success">' + S.escapeHtml(p.bestFor) + '</span></div><div class="small muted mt-1"><strong>Timeline:</strong> ' + S.escapeHtml(p.timeline) + '</div><div class="small muted"><strong>Stipend / Recognition:</strong> ' + S.escapeHtml(p.stipend) + '</div><p class="small mt-1" style="margin-bottom:0;"><strong>Practical Tip:</strong> ' + S.escapeHtml(p.tip) + '</p></div>';
+          }).join("") + '</div>';
+        } else {
+          body =
+            '<div class="analogy-box"><strong>In Plain Words:</strong>' + S.escapeHtml(OSS.analogy) + '</div>' +
+            '<div class="grid-3 mb-2">' + OSS.whyItMatters.map(function (w) { return '<div class="card"><span class="badge badge-accent">' + S.escapeHtml(w.tier) + '</span><p class="small mt-1" style="margin-bottom:0;">' + S.escapeHtml(w.point) + '</p></div>'; }).join("") + '</div>' +
+            '<div class="card"><span class="eyebrow">Checklist</span><h3 style="margin:4px 0 10px;">Finding Good First Issues &amp; Writing Resume Bullets</h3><ul class="list-clean small">' + OSS.checklist.map(function (c) { return '<li>' + S.escapeHtml(c) + '</li>'; }).join("") + '</ul></div>';
+        }
+
+        root.innerHTML =
+          '<div class="section-header"><div><span class="eyebrow">Open Source Contribution Hub</span><h1>' + S.escapeHtml(OSS.title) + '</h1><p class="section-subtitle">' + S.escapeHtml(OSS.subtitle) + '</p></div><a class="btn btn-sm btn-secondary" href="naukrineev.html">See Off-Campus Opportunities &rarr;</a></div>' +
+          '<div class="subsegment-bar">' +
+            '<button class="subseg-btn ' + (subSeg === "workflow" ? "active" : "") + '" data-oss-sub="workflow">1. 7-Step PR Walkthrough</button>' +
+            '<button class="subseg-btn ' + (subSeg === "programs" ? "active" : "") + '" data-oss-sub="programs">2. Fellowships &amp; Programs</button>' +
+            '<button class="subseg-btn ' + (subSeg === "overview" ? "active" : "") + '" data-oss-sub="overview">3. Why It Matters &amp; Checklist</button>' +
+          '</div>' +
+          body;
+      }
+
+      document.addEventListener("click", function (e) {
+        var sBtn = e.target.closest("[data-oss-sub]");
+        if (sBtn) { subSeg = sBtn.getAttribute("data-oss-sub"); render(); return; }
+        var pBtn = e.target.closest("[data-page-scope='gitStep']");
+        if (pBtn && !pBtn.disabled) { gitStep = Number(pBtn.getAttribute("data-page-num")); render(); }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

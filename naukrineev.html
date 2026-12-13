@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Naukrineev — Off-Campus Opportunities | KaushalOps</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("kaushalops_theme");
+        if (saved === "day" || saved === "night") document.documentElement.setAttribute("data-theme", saved);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="siteChromeTop"></div>
+  <main class="main-container" id="pageRoot"></main>
+  <div id="siteChromeFooter"></div>
+
+  <script src="data/roadmap.js"></script>
+  <script src="data/subjects.js"></script>
+  <script src="data/dsa.js"></script>
+  <script src="data/roles.js"></script>
+  <script src="data/resources.js"></script>
+  <script src="data/offcampus_switch.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    (function () {
+      var S = window.KaushalShell;
+      var N = window.KAUSHAL_OPS.NAUKRINEEV;
+      S.mountChrome("naukrineev");
+
+      var subPage = 1; // 1: Channels, 2: Templates, 3: Portals
+      var copiedIdx = -1;
+
+      function render() {
+        var root = document.getElementById("pageRoot");
+        var labels = ["Off-Campus Channels", "Outreach Templates", "Portals & Hackathons"];
+        var body = "";
+
+        if (subPage === 1) {
+          body =
+            '<div class="analogy-box"><strong>Why Off-Campus Matters:</strong>' + S.escapeHtml(N.overview) + '</div>' +
+            '<div class="grid-2">' +
+              N.channels.map(function (ch) {
+                return (
+                  '<div class="card">' +
+                    '<span class="badge badge-accent">' + S.escapeHtml(ch.weight) + '</span>' +
+                    '<h3 style="margin:8px 0 6px;">' + S.escapeHtml(ch.name) + '</h3>' +
+                    '<p class="small muted">' + S.escapeHtml(ch.summary) + '</p>' +
+                    '<ul class="list-clean small">' + ch.examples.map(function (ex) { return '<li>' + S.escapeHtml(ex) + '</li>'; }).join("") + '</ul>' +
+                  '</div>'
+                );
+              }).join("") +
+            '</div>';
+        } else if (subPage === 2) {
+          body =
+            '<div class="grid-2">' +
+              N.templates.map(function (tpl, idx) {
+                return (
+                  '<div class="card">' +
+                    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+                      '<h3 style="margin:0;">' + S.escapeHtml(tpl.title) + '</h3>' +
+                      '<button class="btn btn-sm btn-secondary" data-copy-tpl="' + idx + '">' + (copiedIdx === idx ? "Copied \u2713" : "Copy Template") + '</button>' +
+                    '</div>' +
+                    '<p class="small muted mt-1">' + S.escapeHtml(tpl.context) + '</p>' +
+                    '<pre class="code-block" style="white-space:pre-wrap;">' + S.escapeHtml(tpl.body) + '</pre>' +
+                  '</div>'
+                );
+              }).join("") +
+            '</div>';
+        } else {
+          body =
+            '<div class="grid-3">' +
+              N.portals.map(function (p) {
+                return (
+                  '<a class="resource-link-card" href="' + p.url + '" target="_blank" rel="noopener noreferrer">' +
+                    '<div>' +
+                      '<span class="badge badge-info">' + S.escapeHtml(p.category) + '</span>' +
+                      '<h3 style="margin:10px 0 6px;font-size:1.02rem;">' + S.escapeHtml(p.name) + '</h3>' +
+                      '<p class="small muted" style="margin:0;">' + S.escapeHtml(p.desc) + '</p>' +
+                    '</div>' +
+                    '<span class="visit-pill">Visit ' + S.escapeHtml(p.name) + ' &rarr;</span>' +
+                  '</a>'
+                );
+              }).join("") +
+            '</div>';
+        }
+
+        root.innerHTML =
+          '<div class="section-header">' +
+            '<div>' +
+              '<span class="eyebrow">Naukrineev &middot; Off-Campus Opportunities</span>' +
+              '<h1>' + S.escapeHtml(N.title) + '</h1>' +
+              '<p class="section-subtitle">' + S.escapeHtml(N.subtitle) + '</p>' +
+            '</div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<a class="btn btn-sm btn-secondary" href="opensource.html">Open Source Launchpad &rarr;</a>' +
+              '<a class="btn btn-sm btn-primary" href="codedisha.html">Practice on CodeDisha &rarr;</a>' +
+            '</div>' +
+          '</div>' +
+          '<div class="subsegment-bar">' +
+            labels.map(function (lbl, idx) {
+              var n = idx + 1;
+              return '<button class="subseg-btn ' + (subPage === n ? "active" : "") + '" data-page-scope="nkPage" data-page-num="' + n + '">' + n + '. ' + lbl + '</button>';
+            }).join("") +
+          '</div>' +
+          body +
+          S.renderPaginationBar(3, 1, subPage, "nkPage", labels);
+      }
+
+      document.addEventListener("click", function (e) {
+        var pBtn = e.target.closest("[data-page-scope='nkPage']");
+        if (pBtn && !pBtn.disabled) {
+          subPage = Number(pBtn.getAttribute("data-page-num"));
+          render();
+          return;
+        }
+        var cBtn = e.target.closest("[data-copy-tpl]");
+        if (cBtn) {
+          var idx = Number(cBtn.getAttribute("data-copy-tpl"));
+          var txt = N.templates[idx].body;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).catch(function () {});
+          }
+          copiedIdx = idx;
+          render();
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CS Core &amp; System Design | KaushalOps</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("kaushalops_theme");
+        if (saved === "day" || saved === "night") document.documentElement.setAttribute("data-theme", saved);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="siteChromeTop"></div>
+  <main class="main-container" id="pageRoot"></main>
+  <div id="siteChromeFooter"></div>
+
+  <script src="data/roadmap.js"></script>
+  <script src="data/subjects.js"></script>
+  <script src="data/dsa.js"></script>
+  <script src="data/roles.js"></script>
+  <script src="data/resources.js"></script>
+  <script src="shared.js"></script>
+  <script>
+    (function () {
+      var S = window.KaushalShell;
+      var CA = window.CAMPUS_ATLAS;
+      S.mountChrome("subjects");
+
+      var selectedId = S.getQueryParam("id") || "os";
+      var subPage = Number(S.getQueryParam("page")) || 1;
+      if (subPage < 1 || subPage > 4) subPage = 1;
+
+      function render() {
+        var root = document.getElementById("pageRoot");
+        var subj = CA.SUBJECTS.find(function (s) { return s.id === selectedId; }) || CA.SUBJECTS[0];
+        var labels = ["Overview & Diagram", "Core Topics", "Interview Q&A", "Self-Check Quiz"];
+
+        var sidebar = CA.SUBJECTS.map(function (s, idx) {
+          var mastered = s.topics.filter(function (_, tIdx) { return S.state.completedItems["subj-" + s.id + "-" + tIdx]; }).length;
+          return '<a class="subject-nav-item ' + (s.id === subj.id ? "active" : "") + '" href="subjects.html?id=' + s.id + '&page=1"><span><strong>0' + (idx + 1) + '. ' + S.escapeHtml(s.shortName) + '</strong></span><span class="badge badge-accent">' + mastered + '/' + s.topics.length + '</span></a>';
+        }).join("");
+
+        var inner = "";
+        if (subPage === 1) {
+          inner =
+            '<div class="analogy-box"><strong>Everyday Analogy:</strong>' + S.escapeHtml(subj.analogy) + '</div>' +
+            '<div class="diagram-box"><div class="small muted mb-1" style="text-align:center;font-weight:700;">Diagram: ' + S.escapeHtml(subj.diagramCaption) + '</div>' + subj.diagramSvg + '</div>' +
+            '<p class="small muted">Step to page 2 for ' + subj.topics.length + ' Core Topics, page 3 for Interview Q&amp;A, or page 4 for the Self-Check Quiz.</p>';
+        } else if (subPage === 2) {
+          inner = subj.topics.map(function (t, idx) {
+            var key = subj.id + "-" + idx;
+            var isOpen = !!S.state.openTopicMap[key];
+            var checkId = "subj-" + subj.id + "-" + idx;
+            var isDone = !!S.state.completedItems[checkId];
+            return (
+              '<div class="topic-accordion">' +
+                '<button class="topic-accordion-btn" data-toggle-topic="' + key + '"><span>' + S.escapeHtml(t.title) + '</span><span style="display:flex;align-items:center;gap:8px;">' + (isDone ? '<span class="badge badge-success">Done</span>' : "") + '<span>' + (isOpen ? "&#9650;" : "&#9660;") + '</span></span></button>' +
+                (isOpen ? '<div class="topic-accordion-body"><p class="small muted mt-1">' + S.escapeHtml(t.summary) + '</p><ul class="list-clean">' + t.bullets.map(function (b) { return '<li class="small">' + b + '</li>'; }).join("") + '</ul><div class="mt-2"><button class="check-toggle ' + (isDone ? "checked" : "") + '" data-toggle-done="' + checkId + '">' + (isDone ? "\u2713 Marked Mastered" : "\u25CB Mark Topic Mastered") + '</button></div></div>' : "") +
+              '</div>'
+            );
+          }).join("");
+        } else if (subPage === 3) {
+          inner = subj.interviewQA.map(function (item, idx) {
+            var qk = subj.id + "-qa-" + idx;
+            var shown = !!S.state.revealedQA[qk];
+            return '<div class="qa-card"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;"><strong>Q' + (idx + 1) + '. ' + S.escapeHtml(item.q) + '</strong><button class="btn btn-sm btn-secondary" data-toggle-qa="' + qk + '">' + (shown ? "Hide Answer" : "Show Answer") + '</button></div>' + (shown ? '<div class="qa-answer small">' + S.escapeHtml(item.a) + '</div>' : "") + '</div>';
+          }).join("");
+        } else {
+          inner =
+            '<div class="quiz-box"><span class="eyebrow">Quick Self-Check</span><h3 style="margin:2px 0 8px;">' + S.escapeHtml(subj.shortName) + ' Practice Quiz</h3>' +
+            subj.quiz.map(function (qz, qIdx) {
+              var ak = subj.id + "-qz-" + qIdx;
+              var chosen = S.state.quizAnswers[ak];
+              return '<div class="mt-2"><strong>' + (qIdx + 1) + '. ' + S.escapeHtml(qz.question) + '</strong>' +
+                qz.options.map(function (opt, oIdx) {
+                  var cls = "quiz-option";
+                  if (chosen !== undefined) {
+                    if (oIdx === qz.correctIndex) cls += " correct";
+                    else if (oIdx === chosen) cls += " wrong";
+                  }
+                  return '<button class="' + cls + '" data-quiz-ans="' + ak + '" data-opt-idx="' + oIdx + '">' + S.escapeHtml(opt) + '</button>';
+                }).join("") +
+                (chosen !== undefined ? '<div class="small mt-1" style="color:var(--text-secondary);"><strong>Explanation:</strong> ' + S.escapeHtml(qz.explanation) + '</div>' : "") +
+              '</div>';
+            }).join("") + '</div>';
+        }
+
+        root.innerHTML =
+          '<div class="section-header"><div><span class="eyebrow">Core Subjects &amp; System Design</span><h1>CS Fundamentals (OS, DBMS, CN, OOPs) &amp; LLD / HLD</h1><p class="section-subtitle">Each subject opens its own page split into 4 focused sub-sections.</p></div></div>' +
+          '<div class="subjects-shell">' +
+            '<aside class="subject-sidebar">' + sidebar + '</aside>' +
+            '<article class="card">' +
+              '<div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px;"><span class="badge badge-accent">Product: ' + S.escapeHtml(subj.weightages.product) + '</span><span class="badge badge-info">Startup: ' + S.escapeHtml(subj.weightages.startup) + '</span><span class="badge badge-success">Service: ' + S.escapeHtml(subj.weightages.service) + '</span></div>' +
+              '<h2 style="margin:4px 0 3px;">' + S.escapeHtml(subj.name) + '</h2>' +
+              '<p class="muted" style="margin:0;">' + S.escapeHtml(subj.tagline) + '</p>' +
+              '<div class="subsegment-bar">' + labels.map(function (lbl, idx) { var n = idx + 1; return '<button class="subseg-btn ' + (subPage === n ? "active" : "") + '" data-page-scope="subjPage" data-page-num="' + n + '">' + n + '. ' + lbl + '</button>'; }).join("") + '</div>' +
+              inner +
+              S.renderPaginationBar(4, 1, subPage, "subjPage", labels) +
+            '</article>' +
+          '</div>';
+      }
+
+      document.addEventListener("click", function (e) {
+        var pBtn = e.target.closest("[data-page-scope='subjPage']");
+        if (pBtn && !pBtn.disabled) { subPage = Number(pBtn.getAttribute("data-page-num")); render(); window.scrollTo({ top: 100, behavior: "smooth" }); return; }
+        var tBtn = e.target.closest("[data-toggle-topic]");
+        if (tBtn) { var k = tBtn.getAttribute("data-toggle-topic"); S.state.openTopicMap[k] = !S.state.openTopicMap[k]; S.saveState(); render(); return; }
+        var dBtn = e.target.closest("[data-toggle-done]");
+        if (dBtn) { S.toggleCompleted(dBtn.getAttribute("data-toggle-done")); render(); return; }
+        var qBtn = e.target.closest("[data-toggle-qa]");
+        if (qBtn) { var qk = qBtn.getAttribute("data-toggle-qa"); S.state.revealedQA[qk] = !S.state.revealedQA[qk]; S.saveState(); render(); return; }
+        var zBtn = e.target.closest("[data-quiz-ans]");
+        if (zBtn) { S.state.quizAnswers[zBtn.getAttribute("data-quiz-ans")] = Number(zBtn.getAttribute("data-opt-idx")); S.saveState(); render(); }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
