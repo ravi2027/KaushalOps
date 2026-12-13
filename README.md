@@ -56,7 +56,7 @@ python -m http.server 8765
 npx serve .
 ```
 
-Then open `https://ravi2027.github.io/KaushalOps/`.
+Then open "https://ravi2027.github.io/KaushalOps/".
 
 ## Deploy on GitHub Pages
 
